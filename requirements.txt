@@ -1,0 +1,3 @@
+# Pipeline extract: chỉ cần Python 3.10+ (stdlib).
+# Refinement đọc .env (OpenRouter / OpenAI):
+python-dotenv>=1.0.0

@@ -1,0 +1,9 @@
+# Local Wikipedia shards (often multi-GB) — keep under data/ if you use that layout
+data/enwiki-*.bz2
+data/*-pages-meta-history*.bz2
+
+# API keys (copy from .env.example)
+.env
+
+# Generated datasets (regenerate: make extract / make pipeline-full)
+data/*.jsonl
