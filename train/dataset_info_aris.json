@@ -1,0 +1,20 @@
+{
+  "aris_alpaca_train": {
+    "file_name": "aris/train.jsonl",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "aris_alpaca_eval": {
+    "file_name": "aris/val.jsonl",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  }
+}

@@ -88,20 +88,24 @@ Sau refinement có thể thêm các khóa như `output_rafetus`, `living_notes_s
 ## Bước sau JSONL
 
 1. **QA nhanh**: tỷ lệ comment rỗng, histogram độ dài, đọc ngẫu nhiên vài chục dòng.
-2. **Seed**: 50–200 mẫu viết lại nhãn theo Rafetus / Living Notes (cần spec nội bộ + ví dụ vàng).
+2. **Seed**: 50–200 mẫu chỉnh tay hoặc rà soát nhãn theo đúng [rafetus-protocol-for-training.md](rafetus-protocol-for-training.md).
 3. **Relabel**: [`scripts/refine_labels.py`](../scripts/refine_labels.py) — `--mode openrouter` (`.env` + `OPENROUTER_API_KEY`, xem [.env.example](../.env.example)), hoặc `openai` / stub; resume: `--offset` + `--append-output`.
 4. **Export train**: [`scripts/export_train_format.py`](../scripts/export_train_format.py) map sang Alpaca-like JSONL.
 5. **Chia train/val**: [`scripts/split_train_val.py`](../scripts/split_train_val.py) hoặc `make split`.
-6. **Pháp lý**: tuân thủ giấy phép nội dung Wikipedia / dump khi phân phối dataset phái sinh.
+6. **Fine-tune**: [`train/README.md`](../train/README.md) (LLaMA-Factory + LoRA); schema nhãn Rafetus: [`rafetus-protocol-for-training.md`](rafetus-protocol-for-training.md).
+7. **Pháp lý**: tuân thủ giấy phép nội dung Wikipedia / dump khi phân phối dataset phái sinh.
 
 ## Công cụ trong repo
 
 | File | Mục đích |
 |------|----------|
+| [`docs/A framework for knowledge metabolism.docx`](A%20framework%20for%20knowledge%20metabolism.docx) | Bài luận Giao thức Rafetus (nguồn chính thức). |
+| [`docs/rafetus-protocol-for-training.md`](rafetus-protocol-for-training.md) | Trích enum / định dạng nhãn cho pipeline & SFT. |
 | [`scripts/extract_semantic_diff.py`](../scripts/extract_semantic_diff.py) | Trích xuất Semantic Diff từ `.bz2`. |
-| [`scripts/refine_labels.py`](../scripts/refine_labels.py) | OpenRouter / OpenAI / stub; đọc `.env`; retry 429/5xx. |
+| [`scripts/refine_labels.py`](../scripts/refine_labels.py) | OpenRouter / OpenAI / stub; đọc `.env`; retry 429/5xx; prompt khớp Rafetus. |
 | [`scripts/export_train_format.py`](../scripts/export_train_format.py) | Xuất định dạng huấn luyện từ JSONL đã refinement. |
 | [`scripts/split_train_val.py`](../scripts/split_train_val.py) | Chia train/val (JSONL dòng độc lập, có `--seed`). |
-| [`Makefile`](../Makefile) | `make pipeline` — chạy extract → stub refine → export → split. |
+| [`Makefile`](../Makefile) | `make pipeline` / `make pipeline-full`. |
+| [`train/`](../train/) | `aris_sft_lora.yaml`, `dataset_info_aris.json`, hướng dẫn LLaMA-Factory. |
 
 Chi tiết lệnh chạy: [`README.md`](../README.md) và [`scripts/README.md`](../scripts/README.md).

@@ -125,8 +125,12 @@ def extract_knowledge_evolution(
                         suffix_new = "..." if len(new_ver) > max_chars_snippet else ""
 
                         instruction = (
-                            f"Phân tích sự biến đổi tri thức (Semantic Diff) trong "
-                            f"bài viết về '{current_page_title}'."
+                            "Theo Giao thức Rafetus (chuyển hóa tri thức / hiện vật tri thức động), phân tích "
+                            "một bước tiến hóa giữa hai phiên bản liên tiếp của cùng một bài viết Wikipedia. "
+                            f"Tiêu đề: '{current_page_title}'. "
+                            "Sau này bạn sẽ nhận snippet hai version + comment hiệu đính; hãy chuẩn bị suy luận "
+                            "theo vòng đời Rafetus và tập quan hệ T (ủng hộ, phản biện, bổ sung, minh họa, phụ thuộc, nghi vấn) "
+                            "ở mức proxy cho một khối tri thức thống nhất, không bịa ngoài văn bản."
                         )
                         input_block = (
                             f"Version cũ: {old_snip}{suffix_old}\n"

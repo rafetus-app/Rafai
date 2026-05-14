@@ -12,7 +12,7 @@ python3 scripts/extract_semantic_diff.py -i data/enwiki-meta-history.xml.bz2 -o 
 
 ## `refine_labels.py`
 
-Thêm `output_rafetus` theo `RAFETUS_SYSTEM_PROMPT` trong file. Tự nạp `.env` từ thư mục hiện tại (sau `make setup` / `pip install -r requirements.txt`).
+Thêm `output_rafetus` theo **Giao thức Rafetus** (xem [docs/rafetus-protocol-for-training.md](../docs/rafetus-protocol-for-training.md) và Word trong `docs/`). Tự nạp `.env` từ thư mục hiện tại (sau `make setup` / `pip install -r requirements.txt`).
 
 ### OpenRouter (khuyến nghị)
 

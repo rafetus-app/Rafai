@@ -24,7 +24,7 @@ Mặc định: `LIMIT=10000` mẫu extract, dump tại `data/enwiki-meta-history
 make pipeline-full
 ```
 
-Thứ tự: **extract** → **refine-openrouter** (gán `output_rafetus` qua API, mô hình mặc định `openai/gpt-4o-mini` trên OpenRouter) → **export** → **split** (90/10).
+Thứ tự: **extract** → **refine-openrouter** (nhãn `output_rafetus` **theo Giao thức Rafetus** trong prompt hệ thống — xem [docs/rafetus-protocol-for-training.md](docs/rafetus-protocol-for-training.md) và bài Word trong `docs/`) → **export** → **split** (90/10).
 
 Ước lượng: 10 000 lần gọi API + nghỉ giữa request (~0,35 s mặc định) → **vài giờ** và tốn credit OpenRouter; có thể giảm `--sleep` trong lệnh tay hoặc chạy batch với `--offset` / `--append-output` (xem [scripts/README.md](scripts/README.md)).
 
@@ -60,13 +60,19 @@ python3 scripts/extract_semantic_diff.py \
 
 Tham số hữu ích: `--min-len`, `--max-len`, `--max-chars-snippet`, `--min-diff-chars`, `--ignore-whitespace-only`.
 
-### 2. Refinement (Rafetus / Living Notes)
+### 2. Refinement (Giao thức Rafetus)
 
 [scripts/refine_labels.py](scripts/refine_labels.py): `--mode openrouter` | `openai` | `stub` | `copy`. Biến môi trường và model: [.env.example](.env.example). Hỗ trợ `--offset`, `--append-output` để resume.
 
 ### 3. Xuất định dạng huấn luyện
 
 [scripts/export_train_format.py](scripts/export_train_format.py) đọc JSONL đã refinement và ghi JSONL dạng `instruction` / `input` / `output` (Alpaca-like).
+
+### 4. Tài liệu Rafetus và fine-tune
+
+- Bài luận: [docs/A framework for knowledge metabolism.docx](docs/A%20framework%20for%20knowledge%20metabolism.docx)  
+- Schema nhãn / enum cho pipeline: [docs/rafetus-protocol-for-training.md](docs/rafetus-protocol-for-training.md)  
+- SFT + LoRA (LLaMA-Factory): [train/README.md](train/README.md), cấu hình mẫu `train/aris_sft_lora.yaml` và `train/dataset_info_aris.json`.
 
 ### Phụ thuộc
 

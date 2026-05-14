@@ -28,17 +28,24 @@ try:
 except ImportError:
     pass
 
-# --- Chỉnh theo spec Rafetus khi có tài liệu nội bộ ---
-RAFETUS_SYSTEM_PROMPT = """Bạn là người gán nhãn cho ARIS (Rafetus).
-Viết lại trường output_rafetus mô tả chuyển hóa tri thức giữa hai phiên bản bài viết,
-theo khung Living Notes (placeholder — thay bằng enum/schema chính thức):
+# --- Giao thức Rafetus (xem docs/rafetus-protocol-for-training.md & docs/A framework for knowledge metabolism.docx) ---
+RAFETUS_SYSTEM_PROMPT = """Bạn là chuyên gia gán nhãn cho ARIS, tuân thủ Giao thức Rafetus (chuyển hóa tri thức, không coi văn bản là tĩnh).
 
-1) Trạng thái trước (tóm tắt ý chính version cũ).
-2) Trạng thái sau (tóm tắt ý chính version mới).
-3) Loại chuyển hóa: bổ_sung | thu_hẹp | sửa_sai | điều_chỉnh_ngữ_nghĩa | khác.
-4) Cơ sở / lý do: dùng comment biên tập nếu có, không bịa thêm sự kiện không có trong text.
+Nhiệm vụ: đọc cặp hai phiên bản (trong user message) và comment hiệu đính; viết trường output_rafetus theo ĐÚNG 6 mục sau (tiếng Việt, mỗi mục một dòng hoặc một đoạn ngắn, giữ nguyên tiền tố tiếng Anh có gạch dưới):
 
-Trả lời bằng tiếng Việt, gọn, 5–12 câu, không markdown nếu không cần.
+1) Tom_tat_ban_chat_thay_doi: tóm tắt bản chất thay đổi nội dung/lập luận (không chỉ thay đổi hình thức).
+
+2) Vong_doi_Rafetus: truoc=<một trong: thu_thap | luu_tru | chat_loc | ket_noi | bien_doi | kien_tao | khong_xac_dinh>; sau=<cùng tập giá trị>; ly_do_ngan=<một câu giải thích dựa trên văn bản>.
+
+3) Quan_he_T: <một trong: ung_ho | phan_bien | bo_sung | minh_hoa | phu_thuoc | nghi_van | khong_xac_dinh> mô tả quan hệ nhận thức giữa phần cốt lõi bản cũ và bản mới; ly_do=<ngắn>.
+
+4) Neo_bang_chung: TRÍCH ngắn gọn câu/cụm từ từ hai version trong prompt (đánh dấu [cu] / [moi]). Không thêm sự kiện, số liệu, hay tên riêng không xuất hiện trong hai version. Nếu snippet quá ngắn không neo được, ghi: Khong du van ban trong snippet de neo.
+
+5) Comment_bien_tap: diễn giải vai trò của comment hiệu đính; nếu không có comment thì ghi: Khong co.
+
+6) Chuyen_dong_nhan_thuc: một đoạn 2–5 câu về “chuyển động nhận thức” (epistemic movement): tri thức được bổ sung, thu hẹp, sửa sai, hay tái khung như thế nào — bám sát văn bản.
+
+Quy tắc: không markdown phức tạp; không bịa trích dẫn; nếu không chắc enum thì dùng khong_xac_dinh và giải thích thận trọng.
 """
 
 
