@@ -2,6 +2,10 @@
 
 Tài liệu này mô tả cách ARIS biến dữ liệu thô (lịch sử sửa Wikipedia) thành **cặp bài học tư duy** phục vụ huấn luyện / fine-tune, thay vì dừng ở lớp ứng dụng bọc mô hình có sẵn.
 
+**Trust & Anchoring (SciFact / FEVER / WICE + semantic diff):** [trust-anchoring-stage1.md](trust-anchoring-stage1.md). **Pháp lý từng bộ dữ liệu:** [dataset-licenses.md](dataset-licenses.md) (đặc biệt **SciFact CC BY-NC** — hạn chế thương mại).
+
+**Roadmap Giai đoạn 2–3 (multi-hop, synthesis):** [roadmap-stage2-3-graph-synthesis.md](roadmap-stage2-3-graph-synthesis.md).
+
 ## Luồng tổng quát
 
 ```mermaid

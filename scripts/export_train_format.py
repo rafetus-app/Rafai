@@ -4,7 +4,7 @@ Map JSONL ARIS sang định dạng Alpaca-like cho fine-tune:
 mỗi dòng: {"instruction", "input", "output"}
 
 Ưu tiên output: --output-field nếu có trong record, rồi output_rafetus,
-output_logic, output.
+output_gold (verify stage1), output, output_logic.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import sys
 def pick_output(record: dict, preferred: str) -> str:
     if preferred and preferred in record and record[preferred]:
         return str(record[preferred])
-    for key in ("output_rafetus", "output_logic", "output"):
+    for key in ("output_rafetus", "output_gold", "output", "output_logic"):
         v = record.get(key)
         if v:
             return str(v)

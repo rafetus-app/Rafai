@@ -1,6 +1,6 @@
 # Fine-tune ARIS (Rafetus-aligned SFT)
 
-Dataset mục tiêu: `data/train.jsonl` / `data/val.jsonl` (Alpaca: `instruction`, `input`, `output`) sau `make pipeline-full` — **`output` phải là `output_rafetus`** đã refine theo [docs/rafetus-protocol-for-training.md](../docs/rafetus-protocol-for-training.md).
+Dataset mục tiêu: `data/train.jsonl` / `data/val.jsonl` (Alpaca: `instruction`, `input`, `output`) sau `make pipeline-full` **hoặc** **`make pipeline-train-full`** — **`output` phải là `output_rafetus`** đã refine theo [docs/rafetus-protocol-for-training.md](../docs/rafetus-protocol-for-training.md).
 
 ## Chuẩn bị
 
@@ -21,6 +21,14 @@ Dataset mục tiêu: `data/train.jsonl` / `data/val.jsonl` (Alpaca: `instruction
    ```bash
    llamafactory-cli train aris_sft_lora.yaml
    ```
+
+## Mix Giai đoạn 1 (verify + semantic diff)
+
+Khi trộn [trust-anchoring-stage1.md](../docs/trust-anchoring-stage1.md) (WICE / FEVER / SciFact) với `aris_golden_dataset.jsonl` qua `scripts/merge_jsonl.py`, rồi `export_train_format.py`:
+
+- **Tỷ lệ**: giữ tỷ lệ verify (mẫu ngắn, có cấu trúc 6 mục) đủ để model không “quên” neo bằng chứng; phần còn lại là semantic diff dài hơn — điều chỉnh weight trong `--part`.
+- **Epoch / LR**: mẫu verify thường ngắn và lặp schema; nếu tỷ lệ verify cao, có thể **giảm epoch** hoặc **giảm learning rate** so với chỉ Wikipedia để tránh overfit format; nếu verify thấp, coi như regularizer nhẹ và giữ hyperparameter gần baseline SFT.
+- **Đánh giá**: giữ tập val **theo từng nguồn** (ít nhất tách verify vs Wikipedia) trước khi gộp một metric duy nhất.
 
 ## Ý nghĩa “đỉnh cao” thực tế
 

@@ -6,17 +6,33 @@ Mô hình trí tuệ nhân tạo riêng biệt của Rafetus.
 
 Luồng đầy đủ (ingest → extract → refinement → train) được mô tả trong [docs/data-pipeline-aris-1.md](docs/data-pipeline-aris-1.md).
 
+**Trust & Anchoring (SciFact + FEVER + WICE + trộn semantic diff):** [docs/trust-anchoring-stage1.md](docs/trust-anchoring-stage1.md) — `make setup-train`, `make verify-jsonl`, `make mix-stage1` (cần SciFact local) hoặc **`make mix-stage1-basic`** (không cần SciFact).
+
+### Một lệnh: mix verify + Wikipedia → refine (OpenRouter) → Alpaca → train/val
+
+Cần file `.env` có `OPENROUTER_API_KEY` và **`data/aris_golden_dataset.jsonl`** (nếu chưa có: `make extract` với dump `.bz2`).
+
+```bash
+make pipeline-train-full
+```
+
+Thứ tự: **`make setup`** (requirements.txt) → **`prepare-train-data`** (`setup-train` + tải WICE/FEVER → `stage1_*.jsonl` + **`mix-stage1-basic`**) → **`refine-openrouter-mix`** (OpenRouter **chỉ cho mẫu Wikipedia**; mẫu verify giữ nhãn vàng làm `output_rafetus`) → **`export`** → **`split`**.
+
+Ước lượng API: khoảng **một nửa** `MIX_TOTAL` dòng là Wikipedia (mặc định 5 000 / 10 000 tổng). Đổi quy mô: `MIX_TOTAL=8000 VERIFY_LIMIT=4000 make pipeline-train-full`.
+
+Thử không API (stub Wikipedia): `make pipeline-train-stub`. Tạo lại golden rồi full: `make pipeline-train-full-extract` (lâu, phụ thuộc `LIMIT` và dump).
+
 ### Cài đặt một lần
 
 ```bash
 make setup
 cp .env.example .env
-# Sửa .env: điền OPENROUTER_API_KEY (https://openrouter.ai/keys) và tuỳ chọn OPENROUTER_MODEL
+# Điền OPENROUTER_API_KEY và (khuyến nghị) HF_TOKEN — xem .env.example
 ```
 
 Script refinement tự đọc file `.env` ở thư mục gốc repo (nhờ `python-dotenv` trong [requirements.txt](requirements.txt)).
 
-### Dataset lớn + refinement OpenRouter (chuẩn production)
+### Dataset lớn + refinement OpenRouter (chỉ Wikipedia, không mix verify)
 
 Mặc định: `LIMIT=10000` mẫu extract, dump tại `data/enwiki-meta-history.xml.bz2`.
 
@@ -36,6 +52,7 @@ make pipeline LIMIT=10000
 
 ### Quick start từng bước
 
+- `make pipeline-train-full` — verify WICE+FEVER + Wikipedia + refine OpenRouter (mix) + export + split (cần `.env` + golden)
 - `make extract` — chỉ tạo `data/aris_golden_dataset.jsonl`
 - `make refine-openrouter` — cần `.env` + `OPENROUTER_API_KEY`
 - `make refine-openai` — OpenAI trực tiếp (`OPENAI_API_KEY`)

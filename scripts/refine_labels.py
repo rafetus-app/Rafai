@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-Batch refinement: đọc JSONL từ extract_semantic_diff.py, ghi JSONL mới với
-thêm khóa output_rafetus theo Rafetus Method / Living Notes.
+Batch refinement: đọc JSONL từ extract_semantic_diff.py hoặc file mix (train_mix_stage1.jsonl),
+ghi JSONL mới với thêm khóa output_rafetus theo Rafetus Method / Living Notes.
 
 - Chế độ openrouter: API tương thích OpenAI tại OpenRouter (mặc định
   https://openrouter.ai/api/v1), key qua OPENROUTER_API_KEY trong .env
 - Chế độ openai: OpenAI trực tiếp, OPENAI_API_KEY
+- Với mẫu verify stage-1 (có output_gold / metadata.source wice|fever_kilt|scifact),
+  mặc định không gọi API: output_rafetus = nhãn vàng (tiết kiệm token, tránh prompt sai ngữ cảnh).
 
 Nạp biến môi trường từ file .env ở thư mục hiện tại (cần: pip install -r requirements.txt).
 """
@@ -122,6 +124,22 @@ def openrouter_headers() -> dict[str, str]:
     return h
 
 
+VERIFY_METADATA_SOURCES = frozenset({"wice", "fever_kilt", "scifact"})
+
+
+def is_verify_gold_row(obj: dict) -> bool:
+    """Mẫu stage-1 verify (HF / SciFact): đã có nhãn vàng 6 mục — không cần gọi API."""
+    og = obj.get("output_gold")
+    if isinstance(og, str) and og.strip():
+        return True
+    meta = obj.get("metadata")
+    if isinstance(meta, dict):
+        src = meta.get("source")
+        if isinstance(src, str) and src in VERIFY_METADATA_SOURCES:
+            return True
+    return False
+
+
 def build_user_message(obj: dict) -> str:
     parts = [
         obj.get("instruction", ""),
@@ -162,6 +180,12 @@ def main() -> int:
         "--append-output",
         action="store_true",
         help="Ghi nối tiếp file output (dùng cùng --offset khi chạy nhiều batch)",
+    )
+    p.add_argument(
+        "--refine-all-rows",
+        action="store_true",
+        help="openrouter/openai: gọi API cho mọi dòng. Mặc định: bỏ qua API cho mẫu verify "
+        "(có output_gold / metadata.source wice|fever_kilt|scifact), gán output_rafetus từ nhãn vàng.",
     )
     args = p.parse_args()
 
@@ -216,11 +240,25 @@ def main() -> int:
                 out.write(json.dumps(obj, ensure_ascii=False) + "\n")
                 written += 1
             elif args.mode == "stub":
-                base = obj.get("output_logic") or obj.get("output") or ""
-                obj["output_rafetus"] = f"[LivingNotes_PLACEHOLDER] {base}".strip()
+                if is_verify_gold_row(obj) and not args.refine_all_rows:
+                    obj["output_rafetus"] = (
+                        (obj.get("output_gold") or obj.get("output") or "").strip()
+                    )
+                else:
+                    base = obj.get("output_logic") or obj.get("output") or ""
+                    obj["output_rafetus"] = f"[LivingNotes_PLACEHOLDER] {base}".strip()
                 out.write(json.dumps(obj, ensure_ascii=False) + "\n")
                 written += 1
             elif args.mode in ("openai", "openrouter"):
+                if is_verify_gold_row(obj) and not args.refine_all_rows:
+                    gold = (obj.get("output_gold") or obj.get("output") or "").strip()
+                    obj["output_rafetus"] = gold
+                    obj.setdefault("metadata", {})
+                    if isinstance(obj["metadata"], dict):
+                        obj["metadata"]["refine_skipped"] = "gold_verify"
+                    out.write(json.dumps(obj, ensure_ascii=False) + "\n")
+                    written += 1
+                    continue
                 user_msg = build_user_message(obj)
                 try:
                     refined = chat_completion(
