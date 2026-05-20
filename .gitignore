@@ -26,8 +26,6 @@ data/*-pages-meta-history*.bz2
 
 # Merged claim datasets (regenerate: make claims-merge)
 data/claims_sources/
-data/claims_merged.csv
-data/claims_merged_manifest.json
 data/claims_merged.vi_checkpoint.jsonl
 data/claims_merged.csv.tmp
 data/claims_translate_vi.log

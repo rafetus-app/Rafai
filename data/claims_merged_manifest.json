@@ -1,0 +1,131 @@
+{
+  "output_csv": "/Users/letrinhan/Downloads/Coding/ARIS/data/claims_merged.csv",
+  "columns": [
+    "stt",
+    "source",
+    "category",
+    "claim"
+  ],
+  "row_count": 144146,
+  "rows_per_source": {
+    "NLP-Debater-Project/IBM-Debater-ArgKP": 408,
+    "microsoft/claimify-dataset": 3822,
+    "fever/fever": 135517,
+    "allenai/scifact": 1401,
+    "kaggle/khushipitroda/good-reads-quotes-with-3000-rows": 2998
+  },
+  "rows_per_category": {
+    "Khoa học Xã hội & Tranh biện": 408,
+    "IT khoa học máy tính": 3822,
+    "Kiến thức Đại chúng & Lịch sử": 135517,
+    "Khoa học Tự nhiên & Y tế": 1401,
+    "quote sách": 2998
+  },
+  "category_taxonomy": {
+    "description": "Fixed category per source; raw labels (topic, FEVER label, etc.) are not stored in CSV.",
+    "mapping": {
+      "allenai/scifact": {
+        "category": "Khoa học Tự nhiên & Y tế",
+        "origin": "SciFact"
+      },
+      "NLP-Debater-Project/IBM-Debater-ArgKP": {
+        "category": "Khoa học Xã hội & Tranh biện",
+        "origin": "IBM Debater ArgKP (Perspectrum-style debate key points)"
+      },
+      "fever/fever": {
+        "category": "Kiến thức Đại chúng & Lịch sử",
+        "origin": "FEVER (Wikipedia-derived claims)"
+      },
+      "microsoft/claimify-dataset": {
+        "category": "IT khoa học máy tính",
+        "origin": "Microsoft Claimify"
+      },
+      "kaggle/khushipitroda/good-reads-quotes-with-3000-rows": {
+        "category": "quote sách",
+        "origin": "Kaggle Goodreads quotes"
+      }
+    }
+  },
+  "extraction_stats": {
+    "NLP-Debater-Project/IBM-Debater-ArgKP": 36800,
+    "microsoft/claimify-dataset": 3833,
+    "fever/fever": 145449,
+    "allenai/scifact": 1409,
+    "kaggle/khushipitroda/good-reads-quotes-with-3000-rows": 2999,
+    "_skipped_duplicates": 46344,
+    "_total_rows": 144146
+  },
+  "source_structure": {
+    "category_taxonomy": {
+      "description": "Fixed category per source; raw labels (topic, FEVER label, etc.) are not stored in CSV.",
+      "mapping": {
+        "allenai/scifact": {
+          "category": "Khoa học Tự nhiên & Y tế",
+          "origin": "SciFact"
+        },
+        "NLP-Debater-Project/IBM-Debater-ArgKP": {
+          "category": "Khoa học Xã hội & Tranh biện",
+          "origin": "IBM Debater ArgKP (Perspectrum-style debate key points)"
+        },
+        "fever/fever": {
+          "category": "Kiến thức Đại chúng & Lịch sử",
+          "origin": "FEVER (Wikipedia-derived claims)"
+        },
+        "microsoft/claimify-dataset": {
+          "category": "IT khoa học máy tính",
+          "origin": "Microsoft Claimify"
+        },
+        "kaggle/khushipitroda/good-reads-quotes-with-3000-rows": {
+          "category": "quote sách",
+          "origin": "Kaggle Goodreads quotes"
+        }
+      }
+    },
+    "sources": {
+      "NLP-Debater-Project/IBM-Debater-ArgKP": {
+        "claim_column": "key_point",
+        "unified_category": "Khoa học Xã hội & Tranh biện",
+        "raw_columns": [
+          "topic",
+          "argument",
+          "key_point",
+          "stance",
+          "label"
+        ]
+      },
+      "microsoft/claimify-dataset": {
+        "claim_column": "sentence",
+        "unified_category": "IT khoa học máy tính",
+        "filter": "contains_factual_claim == True",
+        "raw_columns": [
+          "answer_id",
+          "question",
+          "sentence_id",
+          "sentence",
+          "contains_factual_claim"
+        ]
+      },
+      "fever/fever": {
+        "claim_column": "claim",
+        "unified_category": "Kiến thức Đại chúng & Lịch sử",
+        "source_url": "https://fever.ai/download/fever/train.jsonl"
+      },
+      "kaggle/khushipitroda/good-reads-quotes-with-3000-rows": {
+        "claim_column": "Quote",
+        "unified_category": "quote sách",
+        "kaggle_dataset": "khushipitroda/good-reads-quotes-with-3000-rows"
+      },
+      "allenai/scifact": {
+        "claim_column": "claim",
+        "unified_category": "Khoa học Tự nhiên & Y tế",
+        "files": [
+          "claims_dev.jsonl",
+          "claims_train.jsonl",
+          "claims_test.jsonl"
+        ],
+        "source_url": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz"
+      }
+    }
+  },
+  "next_step": "make claims-translate-vi  # adds claim-vi column"
+}
