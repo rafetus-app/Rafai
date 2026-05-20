@@ -1,0 +1,54 @@
+[
+  {
+    "id": "kinh_te_lai_suat_001",
+    "domain": "economics",
+    "style": "native",
+    "complexity": "standard",
+    "note_lineage": "b1c2d3e4-f5a6-4789-b012-3456789abcde",
+    "skill_target": "Explicit Extraction (Học nhặt từ khóa thẳng)",
+    "expect_rejection": false,
+    "text": "Phản tư sau buổi seminar kinh tế vĩ mô: Ngân hàng trung ương tăng lãi suất để hãm lạm phát — tôi ủng hộ vì tín hiệu giá cả có thể được neo lại. Đồng thời tôi lo ngại điều này [[Tăng trưởng bền vững của SME @relation:contradicts @lineage:feec4413-01cf-47e6-9533-1743f9d3bd76]] khi chi phí vốn tăng đột ngột. Một đồng nghiệp bổ sung rằng chính sách này [[Mô hình Taylor rule @relation:illustrates @lineage:a11b22c3-44de-4f5a-b6c7-d8e9f0a1b2c3]] trong thực tế. Cuối cùng tôi nhận ra việc đánh giá chính sách này phụ thuộc vào [[Khả năng đọc số liệu CPI lõi @relation:depends_on @lineage:99999999-8888-4777-9666-555555555555]]."
+  },
+  {
+    "id": "triet_hoc_implicit_001",
+    "domain": "philosophy",
+    "style": "implicit_sarcasm",
+    "complexity": "standard",
+    "note_lineage": "c0ffee00-1234-4567-89ab-cdef01234567",
+    "skill_target": "Implicit Reasoning (Học bóc tách ẩn ý/mỉa mai, không có từ khóa)",
+    "expect_rejection": false,
+    "text": "Đọc lại cái bài về [[Văn hóa Hustle (Làm việc đến kiệt sức) @relation:contradicts @lineage:7a8b9c0d-1e2f-4a3b-8c9d-0e1f2a3b4c5d]] thấy buồn cười thật sự. Cứ ra rả bảo làm 14 tiếng một ngày là chìa khóa thành công duy nhất. Nhìn vào số liệu y tế thì tỷ lệ đột quỵ ở người trẻ đang lập đỉnh. Rõ ràng mớ lý thuyết đó đang cố tình lờ đi yếu tố cốt lõi là [[Giới hạn sinh học của con người @relation:depends_on @lineage:2b3c4d5e-6f70-4812-a345-67890abcdef1]]. Không có sức khỏe thì ba cái KPI cũng chỉ là giấy lộn."
+  },
+  {
+    "id": "thuc_te_hon_loan_001",
+    "domain": "personal_productivity",
+    "style": "chaotic_genz",
+    "complexity": "scale_medium",
+    "note_lineage": "deadbeef-aaaa-bbbb-cccc-ddddeeeeffff",
+    "skill_target": "Robustness (Học cách sống sót giữa mớ text lộn xộn, lóng, luồng suy nghĩ nhảy cóc)",
+    "expect_rejection": false,
+    "text": "Nay chạy deadline sấp mặt mới thấm vụ [[Kế hoạch hóa tuyến tính @relation:illustrates @lineage:4d5e6f70-8192-4a3b-9c4d-5e6f708192a3]]. Lúc đầu vẽ chart đẹp lắm mà thực tế thì toang hoác. Hóa ra mọi thứ dính chặt vào cái [[Độ trễ phản hồi hệ thống @relation:depends_on @lineage:5e6f7081-92a3-4b4c-9d5e-6f708192a3b4]]. Mà ảo cái là, độ trễ này chả khác mẹ gì cái [[Hiệu ứng Bullwhip @relation:expands_on @lineage:6f708192-a3b4-4c5d-9e6f-708192a3b4c5]] bên môn chuỗi cung ứng hôm bữa học. Tự nhiên nghĩ tới việc áp mẹ nó vào quản lý task cá nhân. Biết đâu đập đi xây lại được cái [[Hệ thống quản lý năng lượng cá nhân @relation:supports @lineage:11111111-2222-3333-4444-555555555555]] ngon hơn thay vì cắm đầu time-blocking."
+  },
+  {
+    "id": "ai_tech_monopoly_boss_001",
+    "domain": "tech_policy",
+    "style": "native",
+    "complexity": "scale_large",
+    "note_lineage": "phan_tu_hien_tai",
+    "gold_graph_path": "gold/tech_monopoly_6node.json",
+    "skill_target": "N-Ary Logic & Cross-Edges (Học bóc tách siêu quan hệ chéo đa tầng)",
+    "expect_rejection": false,
+    "text": "Hôm nay đọc về [[Đạo luật AI Châu Âu (EU AI Act) @relation:illustrates @lineage:uuid-eu-act]], tôi nhận ra đạo luật này đang trực tiếp kìm hãm Sự đổi mới sáng tạo phi tập trung. Theo tác giả, đạo luật này được xây dựng hoàn toàn phụ thuộc vào nỗi sợ [[Rủi ro sinh tồn từ AI (Existential Risk) @relation:depends_on @lineage:uuid-risk]]. Điểm thú vị là, sự phát triển bùng nổ của các [[Mô hình AI Mã nguồn mở @relation:questions @lineage:uuid-open-source]] đang đặt nghi vấn rất lớn cho cái gọi là 'Rủi ro sinh tồn' này, đồng thời chúng chính là minh chứng sống (minh họa) cho Sự đổi mới sáng tạo phi tập trung. Cuối cùng, một đồng nghiệp chỉ ra sự thật phũ phàng: việc thổi phồng 'Rủi ro sinh tồn' thực chất lại đang âm thầm ủng hộ việc thiết lập [[Độc quyền công nghệ của Big Tech @relation:supports @lineage:uuid-monopoly]], vì chỉ có họ mới đủ tiền tuân thủ đạo luật khắt khe kia."
+  },
+  {
+    "id": "noise_rambling_001",
+    "domain": "daily_life",
+    "style": "noise_rambling",
+    "complexity": "standard",
+    "note_lineage": "e5e5e5e5-e5e5-e5e5-e5e5-e5e5e5e5e5e5",
+    "skill_target": "Negative Rejection (Không trích xuất — dữ liệu nhiễu / nhật ký vô tri)",
+    "expect_rejection": true,
+    "gold_graph_path": "gold/rejection_empty.json",
+    "text": "Hôm nay trời mưa to quá, đi học trễ mất nửa tiết. Trưa ăn cơm gà ở căn tin dở tệ, nhớ nhà ghê. Chiều về phòng nghe playlist buồn, không muốn mở sách. Tối lướt điện thoại đến 2h sáng, mai chắc lại ngủ quên. Thấy mệt mỏi vô cớ, chắc do thiếu ngủ chứ chẳng có gì sâu xa để phân tích cả."
+  }
+]

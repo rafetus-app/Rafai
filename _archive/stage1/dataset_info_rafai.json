@@ -1,0 +1,20 @@
+{
+  "rafai_alpaca_train": {
+    "file_name": "rafai/train.jsonl",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "rafai_alpaca_eval": {
+    "file_name": "rafai/val.jsonl",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  }
+}

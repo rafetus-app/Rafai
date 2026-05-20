@@ -1,4 +1,4 @@
-# Rafetus (Giao thức Rafetus) — trích cho huấn luyện ARIS
+# Rafetus (Giao thức Rafetus) — trích cho huấn luyện Rafai
 
 Nguồn: *A framework for knowledge metabolism* (Word trong repo). Mục tiêu: nhãn huấn luyện **khớp lý thuyết**, giảm hallucination bằng **neo bằng chứng** vào hai phiên bản văn bản.
 

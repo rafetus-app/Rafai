@@ -1,9 +1,33 @@
-# Local Wikipedia shards (often multi-GB) — keep under data/ if you use that layout
+# Secrets
+.env
+
+# Generated synthetic / train JSONL
+rafai-graph-linker/data/synthetic_*.jsonl
+# Keep seed_ideas.json in git until expanded; optional backup:
+# rafai-graph-linker/data/seed_ideas.expanded.json
+
+# LoRA adapters and checkpoints
+rafai-graph-linker/models/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Legacy stage-1 large dumps (if restored under data/)
 data/enwiki-*.bz2
 data/*-pages-meta-history*.bz2
 
-# API keys (copy from .env.example)
-.env
-
-# Generated datasets (regenerate: make extract / make pipeline-full)
-data/*.jsonl
+# Merged claim datasets (regenerate: make claims-merge)
+data/claims_sources/
+data/claims_merged.csv
+data/claims_merged_manifest.json
+data/claims_merged.vi_checkpoint.jsonl
+data/claims_merged.csv.tmp
+data/claims_translate_vi.log

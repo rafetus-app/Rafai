@@ -1,0 +1,77 @@
+{
+  "seed_id": "ai_tech_monopoly_boss_001",
+  "description": "Example dense graph (6 nodes) — NOT a global cap. EU AI Act / tech monopoly reference for Teacher/Student.",
+  "graph": {
+    "_thinking_process": "Bài phản tư mỉa mai chuỗi logic EU AI Act → rủi ro sinh tồn → mã nguồn mở → độc quyền Big Tech; cần mạng chéo nhiều tầng, không chỉ sao từ một hub.",
+    "nodes": [
+      {
+        "id": "phan_tu_hien_tai",
+        "concept": "Phản tư về Đạo luật AI và Độc quyền",
+        "type": "reflection"
+      },
+      {
+        "id": "uuid-eu-act",
+        "concept": "Đạo luật AI Châu Âu (EU AI Act)",
+        "type": "linked_note"
+      },
+      {
+        "id": "doi_moi_phi_tap_trung",
+        "concept": "Sự đổi mới sáng tạo phi tập trung",
+        "type": "extracted_concept"
+      },
+      {
+        "id": "uuid-risk",
+        "concept": "Rủi ro sinh tồn từ AI (Existential Risk)",
+        "type": "linked_note"
+      },
+      {
+        "id": "uuid-open-source",
+        "concept": "Mô hình AI Mã nguồn mở",
+        "type": "linked_note"
+      },
+      {
+        "id": "uuid-monopoly",
+        "concept": "Độc quyền công nghệ của Big Tech",
+        "type": "linked_note"
+      }
+    ],
+    "edges": [
+      {
+        "source": "phan_tu_hien_tai",
+        "target": "uuid-eu-act",
+        "relation": "illustrates",
+        "rationale": "Lấy EU AI Act làm ví dụ nền tảng cho bài phản tư."
+      },
+      {
+        "source": "uuid-eu-act",
+        "target": "doi_moi_phi_tap_trung",
+        "relation": "contradicts",
+        "rationale": "Đạo luật này kìm hãm sự đổi mới sáng tạo phi tập trung."
+      },
+      {
+        "source": "uuid-eu-act",
+        "target": "uuid-risk",
+        "relation": "depends_on",
+        "rationale": "Đạo luật được xây dựng dựa trên tiền đề là nỗi sợ rủi ro sinh tồn."
+      },
+      {
+        "source": "uuid-open-source",
+        "target": "uuid-risk",
+        "relation": "questions",
+        "rationale": "Mã nguồn mở đặt nghi vấn về mức độ thực tế của rủi ro sinh tồn."
+      },
+      {
+        "source": "uuid-open-source",
+        "target": "doi_moi_phi_tap_trung",
+        "relation": "illustrates",
+        "rationale": "Mã nguồn mở minh chứng cho sự đổi mới phi tập trung."
+      },
+      {
+        "source": "uuid-risk",
+        "target": "uuid-monopoly",
+        "relation": "supports",
+        "rationale": "Việc thổi phồng rủi ro sinh tồn tạo rào cản pháp lý, gián tiếp bảo vệ độc quyền Big Tech."
+      }
+    ]
+  }
+}

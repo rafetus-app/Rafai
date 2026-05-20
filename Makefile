@@ -1,105 +1,129 @@
-# Makefile — pipeline dữ liệu ARIS
+# Rafai Graph Linker — Model distillation pipeline
 PYTHON ?= python3
-DUMP ?= data/enwiki-meta-history.xml.bz2
-LIMIT ?= 10000
+LINKER := rafai-graph-linker
 
-.PHONY: setup setup-train extract refine-stub refine-openrouter refine-openai export split pipeline pipeline-full clean-pipeline clean-artifacts build-verify-wice build-verify-fever build-verify-scifact verify-jsonl prefetch-hf mix-stage1 mix-stage1-basic check-golden prepare-train-data refine-openrouter-mix refine-openai-mix refine-stub-mix pipeline-train-full pipeline-train-stub pipeline-train-full-extract
+# Seed expansion (cheap model) — run before production `make generate`
+SEED_EXPAND_COUNT ?= 100
+SEED_EXPAND_BATCH ?= 10
+SEED_EXPAND_NATIVE_RATIO ?= 0.5
+SEED_EXPAND_IMPLICIT_RATIO ?= 0.25
+SEED_EXPAND_DENSE_RATIO ?= 0.2
+SEED_EXPAND_SCALE_MEDIUM_RATIO ?= 0.1
+SEED_EXPAND_SCALE_LARGE_RATIO ?= 0.05
 
+CANONICAL_SEEDS := $(LINKER)/data/seed_ideas_canonical.json
+SEEDS_FILE := $(LINKER)/data/seed_ideas.json
+
+.PHONY: setup setup-train smoke smoke-local smoke-generate expand-seeds expand-seeds-dry \
+        generate generate-smoke train eval pipeline pipeline-data clean-artifacts \
+        seeds-reset-canonical
+
+# Mac / data only (OpenRouter, Pydantic) — no Unsloth
 setup:
-	$(PYTHON) -m pip install -r requirements.txt
+	$(PYTHON) -m pip install --upgrade pip
+	$(PYTHON) -m pip install -r $(LINKER)/requirements.txt
 
+# GPU server: Unsloth + torch (run after setup, on CUDA machine)
 setup-train:
-	$(PYTHON) -m pip install -r requirements-train.txt
+	$(PYTHON) -m pip install --upgrade pip
+	$(PYTHON) -m pip install -r $(LINKER)/requirements-train.txt
 
-VERIFY_LIMIT ?= 5000
-SCIFACT_DIR ?=
-MIX_TOTAL ?= 10000
-MIX_SEED ?= 42
+# --- Smoke test (3 canonical seeds — pipeline leak check) ---
+# Local only: Pydantic + seed file validation (no API cost)
+smoke-local:
+	$(PYTHON) $(LINKER)/data/smoke_test.py --skip-api
 
-build-verify-wice:
-	$(PYTHON) scripts/hf/build_verify_jsonl.py --dataset wice --out data/stage1_wice.jsonl --limit $(VERIFY_LIMIT) --split train
+# Full smoke: local checks + OpenRouter Teacher on all 3 canonical seeds
+smoke:
+	$(PYTHON) $(LINKER)/data/smoke_test.py --api-limit 3
 
-build-verify-fever:
-	$(PYTHON) scripts/hf/build_verify_jsonl.py --dataset fever --out data/stage1_fever.jsonl --limit $(VERIFY_LIMIT) --split train
+# End-to-end smoke generate: Teacher → synthetic_smoke_*.jsonl (canonical only)
+smoke-generate:
+	$(PYTHON) $(LINKER)/data/generate_synthetic.py \
+		--seeds $(CANONICAL_SEEDS) \
+		--train-out $(LINKER)/data/synthetic_smoke_train.jsonl \
+		--eval-out $(LINKER)/data/synthetic_smoke_eval.jsonl
 
-build-verify-scifact:
-	@test -n "$(SCIFACT_DIR)" || (echo "Đặt SCIFACT_DIR trỏ tới thư mục đã giải nén SciFact (corpus.jsonl + claims_train.jsonl). Ví dụ: make build-verify-scifact SCIFACT_DIR=data/scifact_release"; exit 1)
-	$(PYTHON) scripts/hf/build_verify_jsonl.py --dataset scifact --scifact-dir "$(SCIFACT_DIR)" --out data/stage1_scifact.jsonl --limit $(VERIFY_LIMIT) --split train
+# --- Seed diversity ("nạp đạn") before production generate ---
+expand-seeds-dry:
+	$(PYTHON) $(LINKER)/data/expand_seeds.py --dry-run
 
-# WICE + FEVER (HF); SciFact cần tarball local — xem docs/trust-anchoring-stage1.md
-verify-jsonl: build-verify-wice build-verify-fever
+expand-seeds:
+	$(PYTHON) $(LINKER)/data/expand_seeds.py \
+		--count $(SEED_EXPAND_COUNT) \
+		--batch-size $(SEED_EXPAND_BATCH) \
+		--native-ratio $(SEED_EXPAND_NATIVE_RATIO) \
+		--implicit-ratio $(SEED_EXPAND_IMPLICIT_RATIO) \
+		--dense-ratio $(SEED_EXPAND_DENSE_RATIO) \
+		--scale-medium-ratio $(SEED_EXPAND_SCALE_MEDIUM_RATIO) \
+		--scale-large-ratio $(SEED_EXPAND_SCALE_LARGE_RATIO)
 
-# Tải trước shard HF (hữu ích khi rate-limit / mạng kém). Cần setup-train; nên có HF_TOKEN trong .env
-prefetch-hf: setup-train
-	$(PYTHON) scripts/hf/prefetch_hub_datasets.py
+# Reset working seeds to 3 canonical only (before re-expand)
+seeds-reset-canonical:
+	cp $(CANONICAL_SEEDS) $(SEEDS_FILE)
+	@echo "Reset $(SEEDS_FILE) to 3 canonical seeds."
 
-# Cần đã chạy build-verify-* và có data/aris_golden_dataset.jsonl (make extract)
-mix-stage1:
-	$(PYTHON) scripts/merge_jsonl.py -o data/train_mix_stage1.jsonl --total-limit $(MIX_TOTAL) --seed $(MIX_SEED) \
-		--part data/stage1_wice.jsonl:0.2 \
-		--part data/stage1_scifact.jsonl:0.2 \
-		--part data/stage1_fever.jsonl:0.2 \
-		--part data/aris_golden_dataset.jsonl:0.4
+# --- Production graph extraction (Teacher: Claude / OPENROUTER_MODEL) ---
+generate:
+	@test -f $(SEEDS_FILE) || (echo "Missing $(SEEDS_FILE). Run: make expand-seeds (or make seeds-reset-canonical for pilot)"; exit 1)
+	$(PYTHON) $(LINKER)/data/generate_synthetic.py --seeds $(SEEDS_FILE)
 
-# Không cần SciFact: WICE + FEVER + Wikipedia (chuẩn mặc định cho pipeline-train-full)
-mix-stage1-basic:
-	$(PYTHON) scripts/merge_jsonl.py -o data/train_mix_stage1.jsonl --total-limit $(MIX_TOTAL) --seed $(MIX_SEED) \
-		--part data/stage1_wice.jsonl:0.25 \
-		--part data/stage1_fever.jsonl:0.25 \
-		--part data/aris_golden_dataset.jsonl:0.5
+generate-smoke: smoke-generate
 
-check-golden:
-	@test -f data/aris_golden_dataset.jsonl || (echo "Thiếu data/aris_golden_dataset.jsonl — chạy: make extract (cần DUMP .bz2)"; exit 1)
+train:
+	$(PYTHON) $(LINKER)/training/train_unsloth.py
 
-REFINE_MIX_IN ?= data/train_mix_stage1.jsonl
-REFINE_MIX_OUT ?= data/aris_refined.jsonl
+eval:
+	$(PYTHON) $(LINKER)/evaluation/evaluate_model.py \
+		--report-out $(LINKER)/evaluation/eval_report.json
 
-prepare-train-data: check-golden setup-train verify-jsonl mix-stage1-basic
+# Recommended data path: expand diverse seeds → Teacher graph JSONL
+pipeline-data: expand-seeds generate
 
-refine-openrouter-mix:
-	$(PYTHON) scripts/refine_labels.py -i "$(REFINE_MIX_IN)" -o "$(REFINE_MIX_OUT)" --mode openrouter
+pipeline: generate train eval
 
-refine-openai-mix:
-	$(PYTHON) scripts/refine_labels.py -i "$(REFINE_MIX_IN)" -o "$(REFINE_MIX_OUT)" --mode openai
+claims-download-kaggle:
+	$(PYTHON) scripts/hf/download_kaggle_goodreads.py
 
-refine-stub-mix:
-	$(PYTHON) scripts/refine_labels.py -i "$(REFINE_MIX_IN)" -o "$(REFINE_MIX_OUT)" --mode stub
+claims-merge:
+	$(PYTHON) scripts/hf/merge_claims_datasets.py
 
-# Sau khi cp .env.example .env và điền OPENROUTER_API_KEY: build verify + merge + refine (chỉ API cho Wikipedia) + export + split
-pipeline-train-full: setup prepare-train-data refine-openrouter-mix export split
+claims-rebuild: claims-merge
 
-# Không gọi API (stub cho Wikipedia; verify giữ nhãn vàng)
-pipeline-train-stub: prepare-train-data refine-stub-mix export split
+claims-remap-categories:
+	$(PYTHON) scripts/remap_claims_categories.py
 
-# Tạo lại golden từ DUMP rồi full pipeline train
-pipeline-train-full-extract: extract pipeline-train-full
+claims-translate-vi:
+	$(PYTHON) scripts/translate_claims_vi.py
 
-extract:
-	$(PYTHON) scripts/extract_semantic_diff.py -i "$(DUMP)" -o data/aris_golden_dataset.jsonl --limit $(LIMIT)
+claims-translate-vi-qwen:
+	TRANSLATE_BACKEND=qwen $(PYTHON) scripts/translate_claims_vi.py --backend qwen
 
-refine-stub:
-	$(PYTHON) scripts/refine_labels.py -i data/aris_golden_dataset.jsonl -o data/aris_refined.jsonl --mode stub
+claims-translate-vi-reset:
+	$(PYTHON) scripts/translate_claims_vi.py --reset-checkpoint
 
-refine-openrouter:
-	$(PYTHON) scripts/refine_labels.py -i data/aris_golden_dataset.jsonl -o data/aris_refined.jsonl --mode openrouter
+claims-pipeline: claims-merge claims-translate-vi-reset claims-translate-vi
 
-refine-openai:
-	$(PYTHON) scripts/refine_labels.py -i data/aris_golden_dataset.jsonl -o data/aris_refined.jsonl --mode openai
+claims-inspect:
+	$(PYTHON) scripts/hf/merge_claims_datasets.py --inspect-only
 
-export:
-	$(PYTHON) scripts/export_train_format.py -i data/aris_refined.jsonl -o data/aris_train_alpaca.jsonl
+contribute-sync-supabase:
+	$(PYTHON) scripts/contribute/sync_claims_to_supabase.py
 
-split:
-	$(PYTHON) scripts/split_train_val.py -i data/aris_train_alpaca.jsonl --train data/train.jsonl --val data/val.jsonl --val-ratio 0.1
+contribute-sync-supabase-dry:
+	$(PYTHON) scripts/contribute/sync_claims_to_supabase.py --dry-run
 
-# Không gọi API: stub + export + split
-pipeline: extract refine-stub export split
+contribute-export:
+	$(PYTHON) scripts/contribute/validate_and_export.py
 
-# Dataset hoàn chỉnh: extract → OpenRouter → export → split (cần .env + OPENROUTER_API_KEY)
-pipeline-full: extract refine-openrouter export split
+contribute-export-llm:
+	$(PYTHON) scripts/contribute/validate_and_export.py --use-llm
 
-clean-pipeline:
-	rm -f data/aris_refined.jsonl data/aris_train_alpaca.jsonl data/train.jsonl data/val.jsonl
+contribute-chains:
+	$(PYTHON) scripts/contribute/build_chains_and_needles.py
 
-clean-artifacts: clean-pipeline
-	rm -f data/aris_golden_dataset.jsonl
+clean-artifacts:
+	rm -f $(LINKER)/data/synthetic_train.jsonl $(LINKER)/data/synthetic_eval.jsonl
+	rm -f $(LINKER)/data/synthetic_smoke_train.jsonl $(LINKER)/data/synthetic_smoke_eval.jsonl
+	rm -f $(LINKER)/evaluation/eval_report.json
+	rm -rf $(LINKER)/models/rafai-graph-linker-adapter

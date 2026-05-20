@@ -1,0 +1,7 @@
+## Phương pháp Rafetus
+
+@luhmannKommunikationMitZettelkaesten1981
+
+## Abstract
+
+Các khung lý thuyết được áp dụng trong quản lý tri thức cá nhân (PKM) đã dần bộc lộ các hạn chế về mặt phương pháp luận. Phương pháp Zettelkasten của @luhmannKommunikationMitZettelkaesten1981 đã nhấn mạnh các liên kết mang tính định hình phát sinh nhưng vẫn để quan hệ ở mức trừu tượng, không phân loại cụ thể. Lý thuyết cấu trúc tu từ (RST) và Ngân hàng cây diễn ngôn Penn (PDT-3) đã cung cấp hệ thống phân loại toàn diện nhưng tập trung hàn lâm diễn ngôn, gây ra sự phức tạp cho người tiếp cận trong việc quản lý tri thức cá nhân. Các khung khai phá lập luận đã nắm bắt được cấu trúc biện minh nhưng lại bỏ qua tri thức giải thích và sự biến thiên theo thời gian. Một khung lý luận hàm ý từ ứng dụng RemNote về tính nhị nguyên khái niệm-mô tả đã thể hiện tính phi linh hoạt khi không xem xét tri thức như một hiện tượng mang tính quá trình. Do đó nghiên cứu đề xuất phương pháp Rafetus - một phương pháp chuyển hoá tri thức dựa trên: (1) Bản thể luận quá trình của Whitehead, (2) chủ nghĩa duy vật biện chứng, (3) nhận thức hành động, (4) tính cấu thành theo lý thuyết phạm trù và (5) lý thuyết tải nhận thức. Rafetus được đặc trưng bởi 
